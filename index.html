@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホの画面幅に合わせてきれいに表示する設定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>シンプルToDoアプリ</title>
+
+  <style>
+    /* ========================================
+       1. 見た目（CSS）
+       ======================================== */
+
+    /* 全体の基本設定 */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+      /* パステルピンクのグラデーションと、大きめのかわいいお菓子（ケーキ・キャンディー・クッキー）の背景パターン */
+      background-color: #ffeef4;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='220' height='220' viewBox='0 0 220 220'%3E%3Ctext x='15' y='65' font-size='54' opacity='0.45'%3E%F0%9F%8D%B0%3C/text%3E%3Ctext x='125' y='80' font-size='50' opacity='0.45'%3E%F0%9F%8D%AC%3C/text%3E%3Ctext x='30' y='175' font-size='52' opacity='0.45'%3E%F0%9F%8D%AA%3C/text%3E%3Ctext x='135' y='185' font-size='50' opacity='0.45'%3E%F0%9F%8D%AD%3C/text%3E%3C/svg%3E"),
+        radial-gradient(circle at top left, #fff5f8, #ffd6e5);
+      background-repeat: repeat, no-repeat;
+      color: #3a262c; /* コントラストをしっかり確保した濃いブラウン系グレー */
+      /* 日本語が読みやすい丸みのあるゴシック体の指定 */
+      font-family: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      line-height: 1.6;
+    }
+
+    /* アプリ全体の枠（最大480pxで画面の中央に配置・ふわふわの白い雲のようなカード） */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: rgba(255, 255, 255, 0.94);
+      padding: 24px 20px;
+      border-radius: 24px;
+      border: 2px solid #ffc2d6;
+      /* ふわふわ感を出す柔らかい影 */
+      box-shadow: 0 10px 25px rgba(255, 143, 178, 0.25);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 18px 0;
+      text-align: center;
+      color: #b83b66;
+    }
+
+    /* 入力欄と追加ボタンを横並びにする */
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    /* テキスト入力欄 */
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 16px; /* スマホで自動ズームされないサイズ */
+      color: #3a262c;
+      background-color: #fffafd;
+      border: 1px solid #d4829c; /* コントラストを確保した枠線 */
+      border-radius: 14px;
+    }
+
+    /* ボタン共通の見た目（指でも押しやすい高さ・余白） */
+    button {
+      padding: 10px 16px;
+      min-height: 44px;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: bold;
+      color: #4a2530;
+      background-color: #ffe3ec;
+      border: 1px solid #d4829c;
+      border-radius: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    /* マウスを乗せたときに少し濃くする */
+    button:hover {
+      background-color: #ffc7da;
+    }
+
+    /* キーボード操作（Tabキーなど）で選択中の枠線をはっきり出す */
+    input:focus-visible,
+    button:focus-visible,
+    .todo-checkbox:focus-visible {
+      outline: 3px solid #005fcc;
+      outline-offset: 2px;
+    }
+
+    /* やること一覧のリスト */
+    .todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px dashed #f0a8c0;
+    }
+
+    /* 1行ごとのデザイン（区切り線で分ける） */
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 4px;
+      border-bottom: 1px dashed #f0a8c0;
+    }
+
+    /* チェックボックス（指でも押しやすい大きさ） */
+    .todo-checkbox {
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      accent-color: #d65a84;
+    }
+
+    /* やることのテキスト */
+    .todo-text {
+      flex: 1;
+      word-break: break-word; /* 長い文字も枠内で折り返す */
+      font-size: 16px;
+    }
+
+    /* 完了したときのスタイル（取り消し線とグレー文字） */
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: #756368; /* 背景でも読みやすい濃さのグレー */
+    }
+
+    /* 削除ボタンは少しコンパクトに（ただし押しやすさは維持） */
+    .delete-btn {
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 14px;
+      background-color: #f7edf0;
+    }
+
+    .delete-btn:hover {
+      background-color: #ebd5dc;
+    }
+
+    /* 1件もないときの案内メッセージ */
+    .empty-message {
+      text-align: center;
+      color: #6b4c55;
+      background-color: #fff5f8;
+      border-radius: 16px;
+      padding: 24px 12px;
+      margin: 0;
+    }
+
+    /* 件数表示 */
+    .status-text {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #5c3d46;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================
+       2. 画面の部品（HTML）
+       ======================================== -->
+  <div class="container">
+    <h1>ToDoリスト</h1>
+
+    <!-- 入力フォーム（Enterキーでも送信できるようにformタグを使う） -->
+    <form id="todo-form" class="input-area">
+      <input
+        type="text"
+        id="todo-input"
+        placeholder="やることを入力"
+        aria-label="新しいやることを入力"
+      >
+      <button type="submit">追加</button>
+    </form>
+
+    <!-- 1件もないときのメッセージ -->
+    <p id="empty-message" class="empty-message">
+      まだやることがありません。上の欄に入力して追加しましょう。
+    </p>
+
+    <!-- やること一覧が表示される場所 -->
+    <ul id="todo-list" class="todo-list"></ul>
+
+    <!-- 残りの件数と全体の件数が表示される場所 -->
+    <p id="status-text" class="status-text"></p>
+  </div>
+
+  <script>
+    /* ========================================
+       3. 動き（JavaScript）
+       ======================================== */
+
+    // HTMLの部品をJavaScriptで操作できるように取得する
+    const todoForm = document.getElementById('todo-form');
+    const todoInput = document.getElementById('todo-input');
+    const todoList = document.getElementById('todo-list');
+    const emptyMessage = document.getElementById('empty-message');
+    const statusText = document.getElementById('status-text');
+
+    // ブラウザに保存するときの名前（キー）
+    const STORAGE_KEY = 'simple_todo_items';
+
+    // やることのデータをまとめて入れておく配列（リスト）
+    let todos = [];
+
+    // ----------------------------------------
+    // データの保存と読み込み（エラーが起きても止まらないようにする）
+    // ----------------------------------------
+    function saveTodos() {
+      try {
+        const json = JSON.stringify(todos);
+        localStorage.setItem(STORAGE_KEY, json);
+      } catch (error) {
+        // シークレットモードなどで保存できない場合もエラーで止めない
+        console.warn('保存に失敗しました:', error);
+      }
+    }
+
+    function loadTodos() {
+      try {
+        const json = localStorage.getItem(STORAGE_KEY);
+        if (json) {
+          todos = JSON.parse(json);
+        }
+      } catch (error) {
+        // データが壊れていたり読み込めなかったりしても空の状態で動かす
+        console.warn('読み込みに失敗しました:', error);
+        todos = [];
+      }
+    }
+
+    // ----------------------------------------
+    // 画面を最新の状態に書き直す処理
+    // ----------------------------------------
+    function render() {
+      // いったん一覧の中身を空にする
+      todoList.innerHTML = '';
+
+      // 1件もないときの表示切り替え
+      if (todos.length === 0) {
+        emptyMessage.style.display = 'block';
+        todoList.style.display = 'none';
+        statusText.style.display = 'none';
+        return; // ここで処理を終わる
+      }
+
+      // 1件以上あるときはメッセージや一覧を表示する
+      emptyMessage.style.display = 'none';
+      todoList.style.display = 'block';
+      statusText.style.display = 'block';
+
+      // データの数だけ1行ずつHTMLの部品を作る
+      for (let i = 0; i < todos.length; i++) {
+        const item = todos[i];
+
+        // <li>（1行の枠）を作る
+        const li = document.createElement('li');
+        li.className = 'todo-item';
+        if (item.completed) {
+          li.classList.add('completed');
+        }
+
+        // チェックボックスを作る
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'todo-checkbox';
+        checkbox.checked = item.completed;
+        checkbox.setAttribute('aria-label', item.text + ' を完了にする');
+
+        // チェックが変わったときの動き
+        checkbox.addEventListener('change', function () {
+          todos[i].completed = checkbox.checked;
+          saveTodos();
+          render();
+        });
+
+        // やることの文字を作る（textContentを使うとHTMLタグがそのまま文字として安全に表示される）
+        const span = document.createElement('span');
+        span.className = 'todo-text';
+        span.textContent = item.text;
+
+        // 削除ボタンを作る
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = '削除';
+        deleteBtn.setAttribute('aria-label', item.text + ' を削除');
+
+        // 削除ボタンが押されたときの動き
+        deleteBtn.addEventListener('click', function () {
+          todos.splice(i, 1); // i番目のデータを1つ消す
+          saveTodos();
+          render();
+        });
+
+        // 作った部品を左から順番に <li> の中に入れる
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+
+        // 完成した1行を画面のリストに追加する
+        todoList.appendChild(li);
+      }
+
+      // 残りの件数（completed が false のもの）を数える
+      let remainingCount = 0;
+      for (let i = 0; i < todos.length; i++) {
+        if (!todos[i].completed) {
+          remainingCount++;
+        }
+      }
+
+      // 件数テキストを更新する
+      statusText.textContent = '残り ' + remainingCount + ' 件(全部で ' + todos.length + ' 件)';
+    }
+
+    // ----------------------------------------
+    // 新しいやることを追加する処理
+    // ----------------------------------------
+    todoForm.addEventListener('submit', function (event) {
+      // フォーム送信時の「ページ再読み込み」を防ぐ
+      event.preventDefault();
+
+      // 前後の空白を取り除いた文字を取得する
+      const text = todoInput.value.trim();
+
+      // 空欄や空白だけのときは何もしない
+      if (text === '') {
+        return;
+      }
+
+      // 新しいデータを配列の最後に追加する
+      todos.push({
+        text: text,
+        completed: false
+      });
+
+      // 保存して画面を更新する
+      saveTodos();
+      render();
+
+      // 入力欄を空にして、続けて入力できるようにカーソルを戻す
+      todoInput.value = '';
+      todoInput.focus();
+    });
+
+    // ----------------------------------------
+    // アプリを開いたときに最初に実行する処理
+    // ----------------------------------------
+    loadTodos();
+    render();
+  </script>
+</body>
+</html>
